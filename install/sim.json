@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Fuuz-Deployment/factory-sim-sdk/main/sdk/sim.schema.json",
+  "id": "sap-s4hana",
+  "title": "SAP S/4HANA",
+  "ui": 7123,
+  "ports": [
+    7123,
+    8123
+  ],
+  "short": "SAPS4HANA",
+  "needs": [],
+  "bundles": [
+    "mes-developer",
+    "bootcamp-301",
+    "business"
+  ]
+}
