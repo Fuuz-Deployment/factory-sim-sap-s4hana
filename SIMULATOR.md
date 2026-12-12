@@ -14,7 +14,7 @@ and plant 1000's storage location 0003 is managed by the embedded EWM warehouse 
 | Metadata | `…/<SERVICE>/$metadata` |
 | System | SID `S4H`, client `100` (`?sap-client=100` optional) |
 | Users | `RFC_FUUZ` (read and change), `RFC_READ` (read only), password `Fuuz-Sim-1`; edit them in the UI's Protocol settings (`SAP_S4_USERS` / `SAP_S4_PASSWORD` override) |
-| Fuuz | [fuuz/](fuuz/README.md): HTTP Client device `simsSapS4`, 9 flows, 14 sample flows and a suite |
+| Fuuz | [fuuz/](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/sap-s4hana/fuuz/README.md): HTTP Client device `simsSapS4`, 9 flows, 14 sample flows and a suite |
 
 ```powershell
 cd sims; docker compose up -d --build            # from source, on the plant-floor network
