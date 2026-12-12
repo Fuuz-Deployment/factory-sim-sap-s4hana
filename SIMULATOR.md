@@ -17,7 +17,7 @@ and plant 1000's storage location 0003 is managed by the embedded EWM warehouse 
 | Fuuz | [fuuz/](fuuz/README.md): HTTP Client device `simsSapS4`, 9 flows, 14 sample flows and a suite |
 
 ```powershell
-cd sims; docker compose -f apps/sap-s4hana/docker-compose.yml up -d --build
+cd sims; docker compose up -d --build            # from source, on the plant-floor network
 ```
 
 ## Services and entity sets

@@ -14,8 +14,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { Store, Luw } from '../../sap-ecc/src/ecc/store.mjs';
-import { seed } from '../../sap-ecc/src/ecc/seed.mjs';
+import { Store, Luw } from '@plant-sim/sap-ecc/src/ecc/store.mjs';
+import { seed } from '@plant-sim/sap-ecc/src/ecc/seed.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(HERE, '..', 'data');

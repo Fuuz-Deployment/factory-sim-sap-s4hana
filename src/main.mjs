@@ -17,7 +17,7 @@
  */
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { startSim } from '@plant-sim/sim-core';
+import { startSim } from '@fuuz-sims/sdk';
 import { start, parseUsers } from './server.mjs';
 import { ODATA_ROOT } from './odata.mjs';
 import { errorBody, ODataError } from './edm.mjs';

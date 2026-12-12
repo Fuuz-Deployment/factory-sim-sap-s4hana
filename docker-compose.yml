@@ -1,4 +1,4 @@
-# SAP S/4HANA simulator. Runs alone:  docker compose -f apps/sap-s4hana/docker-compose.yml up -d --build   (from sims/)
+# SAP S/4HANA simulator. Runs alone:  docker compose up -d --build   (from source, for development; the installer uses install/docker-compose.yml)
 #
 # On plant-floor at 172.30.0.123, beside sap-ecc (.121) and sap-odata-mock (.122): the released OData V2 APIs an
 # on-premise S/4HANA serves, http://172.30.0.123:8000/sap/opu/odata/sap/API_PRODUCTION_ORDER_2_SRV/ and the others
@@ -9,11 +9,11 @@
 
 services:
   sap-s4hana:
-    build: { context: ../.., dockerfile: apps/sap-s4hana/Dockerfile }
-    image: plant-sim/sap-s4hana:0.1.0
+    build: .
+    image: plant-sim-sap-s4hana:dev
     hostname: sap-s4hana
     environment:
-      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # core/API.md § Access
+      SIM_ALLOWED_ORIGINS: ${SIM_ALLOWED_ORIGINS:-}   # @fuuz-sims/sdk core/API.md § Access
       SIM_API_TOKEN: ${SIM_API_TOKEN:-}
       SAP_CLIENT: ${SAP_S4_CLIENT:-}
       SAP_SID: ${SAP_S4_SID:-}
