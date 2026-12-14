@@ -1,6 +1,6 @@
 {
   "name": "factory-sim-sap-s4hana",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "SAP S/4HANA (on-premise style) simulator with embedded EWM: the released OData V2 APIs (API_PRODUCTION_ORDER_2_SRV, API_PROD_ORDER_CONFIRMATION_2_SRV, API_MATERIAL_DOCUMENT_SRV, API_WAREHOUSE_ORDER_TASK …) with production, goods movement and warehouse logic behind them, on the sap-ecc simulator's plant 1000.",
   "type": "module",
@@ -17,7 +17,7 @@
     "start:odata-only": "node src/server.mjs"
   },
   "dependencies": {
-    "@fuuz-sims/sdk": "https://github.com/Fuuz-Deployment/factory-sim-sdk/releases/download/v1.0.4/fuuz-sims-sdk-1.0.4.tgz"
+    "@fuuz-sims/sdk": "https://github.com/Fuuz-Deployment/factory-sim-sdk/releases/download/v1.1.1/fuuz-sims-sdk-1.1.1.tgz"
   },
   "devDependencies": {
     "jsonata": "2.3.0",
