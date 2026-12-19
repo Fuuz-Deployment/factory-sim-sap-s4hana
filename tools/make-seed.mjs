@@ -5,7 +5,7 @@
  * confirmations and material documents. Seeds a throwaway ECC database with sap-ecc's own seed (every transaction
  * posted through its BAPI logic) and writes the tables this app maps to S/4 entities into data/ecc-plant-1000.json.
  *
- *   node apps/sap-s4hana/tools/make-seed.mjs      (from sims/; the Docker build and the tests run it)
+ *   node tools/make-seed.mjs      (npm run seed; the tests run it when data/ is missing; the result is committed)
  *
  * Dates are relative to the day it runs, as in the ECC seed. The EWM warehouse and the outbound deliveries are not
  * in ECC; src/world.mjs adds them on top.

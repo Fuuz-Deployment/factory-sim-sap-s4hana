@@ -8,17 +8,27 @@ and plant 1000's storage location 0003 is managed by the embedded EWM warehouse 
 
 | | |
 |---|---|
-| Container | `sap-s4hana`, `plant-floor` 172.30.0.123, hostname `sap-s4hana` |
-| Services | `http://172.30.0.123:8000/sap/opu/odata/sap/<SERVICE>/` (host `:8123`), list at `/` |
+| Where it runs | On your computer, in the fuuz-sim app; the Fuuz gateway (in Docker) reaches it at `host.docker.internal:8123` |
+| Services | `http://localhost:8123/sap/opu/odata/sap/<SERVICE>/` (from the gateway `http://host.docker.internal:8123/…`), list at `/` |
 | Simulator UI | `http://localhost:7123/`: orders, stock, documents, EWM bins and tasks, deliveries, OData console, faults, KPI tags |
 | Metadata | `…/<SERVICE>/$metadata` |
 | System | SID `S4H`, client `100` (`?sap-client=100` optional) |
-| Users | `RFC_FUUZ` (read and change), `RFC_READ` (read only), password `Fuuz-Sim-1`; edit them in the UI's Protocol settings (`SAP_S4_USERS` / `SAP_S4_PASSWORD` override) |
-| Fuuz | [fuuz/](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/sap-s4hana/fuuz/README.md): HTTP Client device `simsSapS4`, 9 flows, 14 sample flows and a suite |
+| Users | `RFC_FUUZ` (read and change), `RFC_READ` (read only), password `Fuuz-Sim-1`; edit them in the UI's Protocol settings (`S4_USERS` / `S4_PASSWORD` override) |
+| Fuuz | [fuuz/](https://github.com/Fuuz-Deployment/fuuz-plant-sim/tree/main/sims/apps/sap-s4hana/fuuz/README.md): HTTP Client device `simsSapS4` (`http://host.docker.internal:8123`), 9 flows, 14 sample flows and a suite |
 
-```powershell
-cd sims; docker compose up -d --build            # from source, on the plant-floor network
+Install: the fuuz-sim installer (Factory Simulation Suite) for Windows, macOS and Linux runs this simulator;
+pick SAP S/4HANA in the setup wizard and turn it on in the dashboard.
+
+Run from source (Node.js 22 or later):
+
 ```
+npm ci
+UI_PORT=7123 PROTOCOL_PORT=8123 npm start     # UI http://localhost:7123, OData http://localhost:8123
+npm test
+```
+
+Without those variables the UI is on 8080 and the OData services on 8000. `npm run start:odata-only`
+(`node src/server.mjs`) runs the OData system alone, without the UI, on `PORT` (8000).
 
 ## Services and entity sets
 
@@ -137,26 +147,28 @@ older ones go with their documents, seed data is never removed). All are in Devi
 - **Creating a warehouse task by POST** is an approximation: the real API creates tasks through its own actions.
 - No sales orders, batches, handling units, serial numbers, special stock, costing, or Atom XML.
 - **Changes live in memory**; Reset data in the UI, `POST /sim/reset` (user with change rights) or a restart goes back to
-  the seed. The UI's settings (users, faults, tags) are kept in the `sap-s4hana-data` volume.
-  Dates in the seed are relative to the build day.
+  the seed. The UI's settings (users, faults, tags) are kept in `STATE_FILE` (the fuuz-sim app's data folder).
+  Dates in the seed are relative to the day it was made (`npm run seed`; the result is committed in `data/`).
 
 ## Settings (environment)
 
-| Variable (compose) | Default | |
+| Variable | Default (fuuz-sim app) | |
 |---|---|---|
-| `SAP_S4_PORT` | `8123` | host port of the OData services |
-| `SAP_S4_UI_PORT` | `7123` | host port of the simulator UI |
-| `SAP_S4_CLIENT` / `SAP_S4_SID` | from settings (`100` / `S4H`) | client and system id |
-| `SAP_S4_USERS` | from settings | `USER:password:full\|read`, comma separated; replaces the settings' users |
-| `SAP_S4_PASSWORD` | | replaces every user's password |
-| `SAP_S4_APIKEY` / `SAP_S4_APIKEY_ROLE` | off / `read` | accept `APIKey: <key>` as user `APIKEY` |
-| `SAP_S4_LOG_REQUESTS` | `0` | `1` logs each request |
+| `PROTOCOL_PORT` | `8000` (`8123`) | port of the OData services |
+| `UI_PORT` | `8080` (`7123`) | port of the simulator UI |
+| `SAP_CLIENT` / `SAP_SID` | from settings (`100` / `S4H`) | client and system id |
+| `S4_USERS` | from settings | `USER:password:full\|read`, comma separated; replaces the settings' users |
+| `S4_PASSWORD` | | replaces every user's password |
+| `S4_APIKEY` / `S4_APIKEY_ROLE` | off / `read` | accept `APIKey: <key>` as user `APIKEY` |
+| `LOG_REQUESTS` | `0` | `1` logs each request |
+| `ADVERTISE_HOST` / `ADVERTISE_PORT` | `localhost` / `PROTOCOL_PORT` (`8123`) | what the Device page shows clients |
+| `STATE_FILE` | `<app>/.data/config.json` (the fuuz-sim app sets one in its data folder) | the UI's saved settings |
 
 ## Tests
 
 `npm test` runs the server in-process: protocol (logon, CSRF, queries, ETags, `$batch`, errors), production, goods
 movements, EWM, the simulator UI's API and device faults, and the Fuuz package's flows and samples against it. The tests
-make the seed first if `data/` is missing (`npm run seed`). From `sims/`: `npm run test:s4`.
+make the seed first if `data/` is missing (`npm run seed`). 
 
 ## Licenses
 

@@ -91,13 +91,15 @@ test('queries: $filter, $select, $orderby, $top, $skip, $inlinecount, $count, ke
   assert.equal(one.to_ProductionOrderOperation.__deferred.uri, `${one.__metadata.uri}/to_ProductionOrderOperation`);
   const sub = await t.get(S.PROD, "/A_Product?$filter=startswith(Product,'3') and substringof('Brake',ProductGroup) eq false&$select=Product");
   assert.ok(sub.results.length >= 9);
-  /* the seed plans orders relative to today and the scheduler moves them onto workdays, so the count depends on the
-     weekday: compare the datetime filter with the planned dates themselves */
-  const since = new Date(Date.now() - 864e5);
+  /* the seed plans orders relative to the day it was made (data/ is committed, so that day moves into the past) and
+     the scheduler moves them onto workdays: compare the datetime filter with the planned dates themselves, from the
+     middle planned date on */
   const dates = await t.get(S.PO, '/A_ProductionOrder_2?$select=ManufacturingOrder,MfgOrderPlannedStartDate');
-  const want = dates.results.filter(o => +o.MfgOrderPlannedStartDate.match(/\d+/)[0] >= +since - since.getMilliseconds()).length;
+  const planned = dates.results.map(o => +o.MfgOrderPlannedStartDate.match(/\d+/)[0]).sort((a, b) => a - b);
+  const since = new Date(planned[Math.floor(planned.length / 2)]);
+  const want = planned.filter(ms => ms >= +since - since.getMilliseconds()).length;
   const dt = await t.get(S.PO, `/A_ProductionOrder_2?$filter=MfgOrderPlannedStartDate ge datetime'${since.toISOString().slice(0, 19)}'&$select=ManufacturingOrder`);
-  assert.ok(want >= 1, 'the seed has orders starting from yesterday on');
+  assert.ok(want >= 1, 'some orders start on or after the middle planned date');
   assert.equal(dt.results.length, want);
   const prop = await t.get(S.PO, "/A_ProductionOrder_2('1000003')/TotalQuantity");
   assert.equal(prop.TotalQuantity, '300');

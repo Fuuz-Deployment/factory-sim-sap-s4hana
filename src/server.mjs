@@ -12,7 +12,7 @@
  *                                    POST / PUT / PATCH / MERGE / DELETE without it gets 403 "CSRF token validation failed"
  *   read-only user                   403 on every change (inside $batch too)
  *   /                                JSON: system, client, the service URLs
- *   /health                          for Docker
+ *   /health                          for the fuuz-sim app
  *   /sim/reset (POST), /sim/ewm/stock (GET)    simulator-only: back to the seed; bin stock (full / any user)
  *
  * Environment: PORT (8000), SAP_CLIENT (100), SAP_SID (S4H), S4_USERS ("USER:password:full|read,…"),
@@ -93,7 +93,7 @@ export async function start({
 
   const server = http.createServer(async (req, res) => {
     const chunks = [];
-    let size = 0;   /* read before logon, so capped: an endless POST must not fill the container's memory */
+    let size = 0;   /* read before logon, so capped: an endless POST must not fill the process's memory */
     for await (const c of req) { size += c.length; if (size > 8e6) { res.writeHead(413, { 'content-type': 'text/plain', connection: 'close' }); res.end('request entity too large'); req.destroy(); return; } chunks.push(c); }
     const body = Buffer.concat(chunks).toString('utf8');
     let url;   /* a malformed request line answers 400 and must not end the process */
